@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090c12">
+  <title>Kevin0six — ONE LOVE</title>
+
+  <style>
+    :root {
+      --bg: #090c12;
+      --panel: rgba(15, 20, 29, .86);
+      --border: rgba(164, 184, 218, .16);
+      --text: #edf2fb;
+      --muted: #98a5b8;
+      --accent: #76a9fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    #backgroundImage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .38;
+      pointer-events: none;
+    }
+
+    .background-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(52, 86, 137, .28), transparent 55%),
+        rgba(5, 8, 13, .58);
+    }
+
+    #snow {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 48px 18px;
+    }
+
+    .profile {
+      width: min(100%, 590px);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--panel);
+      box-shadow: 0 24px 90px rgba(0, 0, 0, .48);
+      backdrop-filter: blur(16px);
+    }
+
+    .banner {
+      height: 145px;
+      position: relative;
+      background:
+        linear-gradient(110deg, rgba(7, 11, 18, .2), rgba(7, 11, 18, .75)),
+        radial-gradient(ellipse at 80% 10%, rgba(118, 169, 250, .55), transparent 42%),
+        linear-gradient(135deg, #1d2c43, #0d1119 65%);
+    }
+
+    .banner::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .content { padding: 0 28px 27px; }
+
+    .avatar {
+      width: 92px;
+      height: 92px;
+      margin-top: -46px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+      border: 4px solid #111722;
+      border-radius: 50%;
+      color: white;
+      background: linear-gradient(145deg, #426b9f, #17263b);
+      font-size: 30px;
+      font-weight: 800;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, .35);
+    }
+
+    .avatar-image {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .avatar-fallback { position: relative; z-index: 0; }
+
+    .online-dot {
+      position: absolute;
+      z-index: 2;
+      right: 2px;
+      bottom: 3px;
+      width: 17px;
+      height: 17px;
+      border: 3px solid #111722;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .identity {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 13px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 6vw, 32px);
+      letter-spacing: -.8px;
+    }
+
+    .handle {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      margin-top: 3px;
+      border: 1px solid rgba(74, 222, 128, .18);
+      border-radius: 999px;
+      color: #a7f3c1;
+      background: rgba(74, 222, 128, .07);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px rgba(74, 222, 128, .75);
+    }
+
+    .bio {
+      min-height: 28px;
+      margin: 20px 0 18px;
+      color: #d3dbea;
+      font-size: 16px;
+    }
+
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      margin-left: 3px;
+      vertical-align: -2px;
+      background: var(--accent);
+      animation: blink .8s step-end infinite;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 23px 0 11px;
+      color: #dfe7f4;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .section-heading::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--border);
+    }
+
+    .games { display: grid; gap: 9px; }
+
+    .game-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .025);
+      transition: border-color .2s, background .2s, transform .2s;
+    }
+
+    .game-card:hover,
+    .game-card.is-open {
+      border-color: rgba(118, 169, 250, .5);
+      background: rgba(118, 169, 250, .06);
+    }
+
+    .game-toggle {
+      width: 100%;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 11px;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .game-logo {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 10px;
+      color: #cfe0ff;
+      background: rgba(118, 169, 250, .13);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .game-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .game-name {
+      flex: 1;
+      overflow: hidden;
+      font-size: 14px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .game-hint {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .game-arrow {
+      color: var(--muted);
+      font-size: 18px;
+      transition: transform .2s;
+    }
+
+    .game-card.is-open .game-arrow { transform: rotate(180deg); }
+
+    .game-details {
+      display: none;
+      padding: 0 13px 13px 65px;
+    }
+
+    .game-card.is-open .game-details { display: block; }
+
+    .account-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .account-value {
+      color: var(--text);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .copy-button,
+    .game-website {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #dce6f5;
+      background: rgba(255, 255, 255, .04);
+      font: inherit;
+      font-size: 11px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .copy-button:hover,
+    .game-website:hover {
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .social-button {
+      min-height: 39px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #dce6f5;
+      background: rgba(255, 255, 255, .035);
+      font-size: 13px;
+      text-decoration: none;
+      transition: .2s ease;
+    }
+
+    .social-button:hover {
+      border-color: rgba(118, 169, 250, .5);
+      color: white;
+      background: rgba(118, 169, 250, .1);
+    }
+
+    .footer {
+      padding-top: 20px;
+      color: #718096;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .content { padding-right: 18px; padding-left: 18px; }
+      .identity { flex-direction: column; }
+      .status { margin-top: 0; }
+      .game-details { padding-left: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <img id="backgroundImage" alt="">
+  <div class="background-overlay" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <article class="profile">
+      <div class="banner" aria-hidden="true"></div>
+
+      <div class="content">
+        <div class="avatar" id="avatar" aria-label="Ảnh đại diện">
+          <span class="avatar-fallback" id="avatarFallback">K</span>
+          <img class="avatar-image" id="avatarImage" alt="">
+          <span class="online-dot" aria-hidden="true"></span>
+        </div>
+
+        <div class="identity">
+          <div>
+            <h1 id="displayName"></h1>
+            <div class="handle" id="handle"></div>
+          </div>
+          <div class="status" id="status"></div>
+        </div>
+
+        <p class="bio">
+          <span id="typedBio"></span><span class="caret" aria-hidden="true"></span>
+        </p>
+
+        <div class="section-heading">Games</div>
+        <div class="games" id="games"></div>
+
+        <div class="section-heading">Connect</div>
+        <nav class="socials" id="socials" aria-label="Liên kết mạng xã hội"></nav>
+
+        <div class="footer">ONE LOVE · KEVIN0SIX</div>
+      </div>
+    </article>
+  </main>
+
+  <audio id="backgroundMusic" loop preload="auto"></audio>
+
+  <script>
+    /*
+     * CHỈNH THÔNG TIN Ở CÁC PHẦN RIÊNG BÊN DƯỚI
+     */
+
+    // 1. Thông tin profile
+    const PROFILE = {
+      name: "Kevin0six",
+      handle: "kevin",
+      bio: "ONE LOVE",
+      pronouns: "male",
+      status: "online everyday",
+      avatar: "assets/AVT.jpg",
+    };
+
+    // 2. Màu sắc trang
+    const STYLE = {
+      accentColor: "#76a9fa",
+      backgroundColor: "#090c12",
+      panelColor: "rgba(15, 20, 29, .86)"
+    };
+
+    // 3. File nhạc, ảnh nền động và tuyết
+    const MEDIA = {
+      music: "assets/để dành cho em.mp3",
+      musicVolume: 0.35,
+      background: "assets/ảnh mèo.gif",
+      backgroundOpacity: 0.38,
+      snowEnabled: true
+    };
+
+    // 4. Game và thông tin account
+    // accountName: tên account để người khác kết bạn
+    // accountId: ID game nếu có; có thể để chuỗi rỗng
+    // logo: đường dẫn ảnh logo
+    // url: link game hoặc profile game
+    const GAMES = [
+      {
+        name: "War Thunder",
+        icon: "WT",
+        logo: "assets/Warthunder.jpg",
+        accountName: "Kevin0six",
+        accountId: "",
+        url: "https://steamcommunity.com/id/999999999KK"
+      },
+      {
+        name: "Counter-Strike 2",
+        icon: "CS2",
+        logo: "assets/counter-strike-2.png",
+        accountName: "Kevin0six",
+        url: "https://app.scope.gg/en/profile/851019566?utm_source=url"
+      },
+      {
+        name: "Valorant",
+        icon: "VT",
+        logo: "assets/valorant.jpg",
+        accountName: "Kevin0six",
+        accountId: "Kevin0six#2310",
+        url: "https://playvalorant.com/"
+      },
+    ];
+
+    // 5. Mạng xã hội
+    const SOCIAL_LINKS = [
+      {
+        label: "Steam",
+        icon: "↗",
+        url: "https://steamcommunity.com/id/999999999KK"
+      },
+      {
+        label: "Discord",
+        icon: "◉",
+        url: "https://discord.com/users/826841506975318077"
+      },
+      {
+        label: "Instagram",
+        icon: "◎",
+        url: "https://www.instagram.com/kiev0six"
+      },
+      {
+        label: "TikTok",
+        icon: "♪",
+        url: "https://www.tiktok.com/@kiev0six"
+      }
+    ];
+
+    // Áp dụng profile và màu sắc
+    document.documentElement.style.setProperty("--accent", STYLE.accentColor);
+    document.documentElement.style.setProperty("--bg", STYLE.backgroundColor);
+    document.documentElement.style.setProperty("--panel", STYLE.panelColor);
+
+    document.getElementById("displayName").textContent = PROFILE.name;
+    document.getElementById("handle").textContent =
+      `@${PROFILE.handle} · ${PROFILE.pronouns}`;
+    document.getElementById("status").textContent = PROFILE.status;
+    document.title = `${PROFILE.name} — ${PROFILE.bio}`;
+
+    // Avatar: ảnh lỗi hoặc không khai báo thì dùng chữ thay thế
+    const avatarImage = document.getElementById("avatarImage");
+    const avatarFallback = document.getElementById("avatarFallback");
+
+    avatarFallback.textContent = PROFILE.avatarFallback || PROFILE.name.charAt(0);
+
+    if (PROFILE.avatar) {
+      avatarImage.src = PROFILE.avatar;
+      avatarImage.alt = `Ảnh đại diện ${PROFILE.name}`;
+      avatarImage.onerror = () => avatarImage.remove();
+    } else {
+      avatarImage.remove();
+    }
+
+    // Ảnh nền
+    const backgroundImage = document.getElementById("backgroundImage");
+
+    if (MEDIA.background) {
+      backgroundImage.src = MEDIA.background;
+      backgroundImage.style.opacity = MEDIA.backgroundOpacity;
+      backgroundImage.onerror = () => {
+        backgroundImage.style.display = "none";
+      };
+    } else {
+      backgroundImage.style.display = "none";
+    }
+
+    // Tạo các mục game có thể bấm mở/đóng account
+    const gamesContainer = document.getElementById("games");
+
+    GAMES.forEach((game, index) => {
+      const card = document.createElement("section");
+      card.className = "game-card";
+
+      const toggle = document.createElement("button");
+      toggle.className = "game-toggle";
+      toggle.type = "button";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", `Hiện thông tin account ${game.name}`);
+
+      const logo = document.createElement("span");
+      logo.className = "game-logo";
+
+      if (game.logo) {
+        const image = document.createElement("img");
+        image.src = game.logo;
+        image.alt = `Logo ${game.name}`;
+        image.onerror = () => {
+          logo.textContent = game.icon || game.name.slice(0, 2);
+        };
+        logo.appendChild(image);
+      } else {
+        logo.textContent = game.icon || game.name.slice(0, 2);
+      }
+
+      const name = document.createElement("span");
+      name.className = "game-name";
+      name.textContent = game.name;
+
+      const hint = document.createElement("span");
+      hint.className = "game-hint";
+      hint.textContent = "Xem account";
+
+      const arrow = document.createElement("span");
+      arrow.className = "game-arrow";
+      arrow.textContent = "⌄";
+      arrow.setAttribute("aria-hidden", "true");
+
+      toggle.append(logo, name, hint, arrow);
+
+      const details = document.createElement("div");
+      details.className = "game-details";
+      details.id = `game-details-${index}`;
+      toggle.setAttribute("aria-controls", details.id);
+
+      const accountRow = document.createElement("div");
+      accountRow.className = "account-row";
+
+      const accountLabel = document.createElement("span");
+      accountLabel.textContent = "Account:";
+
+      const accountValue = document.createElement("span");
+      accountValue.className = "account-value";
+      accountValue.textContent = game.accountName || "Chưa thêm tên account";
+
+      accountRow.append(accountLabel, accountValue);
+
+      if (game.accountName) {
+        const copyButton = document.createElement("button");
+        copyButton.className = "copy-button";
+        copyButton.type = "button";
+        copyButton.textContent = "Sao chép";
+
+        copyButton.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(game.accountName);
+            copyButton.textContent = "Đã sao chép";
+            setTimeout(() => {
+              copyButton.textContent = "Sao chép";
+            }, 1400);
+          } catch {
+            copyButton.textContent = "Không sao chép được";
+            setTimeout(() => {
+              copyButton.textContent = "Sao chép";
+            }, 1600);
+          }
+        });
+
+        accountRow.appendChild(copyButton);
+      }
+
+      details.appendChild(accountRow);
+
+      if (game.accountId) {
+        const idRow = document.createElement("div");
+        idRow.className = "account-row";
+
+        const idLabel = document.createElement("span");
+        idLabel.textContent = "ID:";
+
+        const idValue = document.createElement("span");
+        idValue.className = "account-value";
+        idValue.textContent = game.accountId;
+
+        idRow.append(idLabel, idValue);
+        details.appendChild(idRow);
+      }
+
+      if (game.url) {
+        const websiteRow = document.createElement("div");
+        websiteRow.className = "account-row";
+
+        const website = document.createElement("a");
+        website.className = "game-website";
+        website.href = game.url;
+        website.target = "_blank";
+        website.rel = "noopener noreferrer";
+        website.textContent = "Mở game / profile";
+
+        websiteRow.appendChild(website);
+        details.appendChild(websiteRow);
+      }
+
+      toggle.addEventListener("click", () => {
+        const isOpen = card.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+        toggle.setAttribute(
+          "aria-label",
+          `${isOpen ? "Ẩn" : "Hiện"} thông tin account ${game.name}`
+        );
+      });
+
+      card.append(toggle, details);
+      gamesContainer.appendChild(card);
+    });
+
+    // Tạo liên kết mạng xã hội
+    const socialsContainer = document.getElementById("socials");
+
+    SOCIAL_LINKS.filter(item => item.url).forEach((social) => {
+      const link = document.createElement("a");
+      link.className = "social-button";
+      link.href = social.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      const icon = document.createElement("span");
+      icon.textContent = social.icon || "↗";
+      icon.setAttribute("aria-hidden", "true");
+
+      const label = document.createElement("span");
+      label.textContent = social.label;
+
+      link.append(icon, label);
+      socialsContainer.appendChild(link);
+    });
+
+    // Hiệu ứng gõ bio
+    const typedBio = document.getElementById("typedBio");
+    let character = 0;
+
+    function typeBio() {
+      if (character < PROFILE.bio.length) {
+        typedBio.textContent += PROFILE.bio.charAt(character);
+        character += 1;
+        window.setTimeout(typeBio, 105);
+      }
+    }
+
+    typeBio();
+
+    // Nhạc nền. Trình duyệt có thể yêu cầu người xem tương tác trước khi phát.
+    const audio = document.getElementById("backgroundMusic");
+
+    if (MEDIA.music) {
+      audio.src = MEDIA.music;
+      audio.volume = Math.max(0, Math.min(1, MEDIA.musicVolume));
+
+      const tryPlayMusic = () => {
+        audio.play().catch(() => {
+          // Autoplay có tiếng có thể bị trình duyệt chặn.
+        });
+      };
+
+      tryPlayMusic();
+      document.addEventListener("pointerdown", tryPlayMusic, { once: true });
+      document.addEventListener("keydown", tryPlayMusic, { once: true });
+    }
+
+    // Tuyết: bật/tắt bằng MEDIA.snowEnabled, không có nút trên trang.
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    const flakes = [];
+    let snowOn = MEDIA.snowEnabled;
+
+    function resizeCanvas() {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = window.innerWidth * ratio;
+      canvas.height = window.innerHeight * ratio;
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      flakes.length = 0;
+      const count = Math.min(95, Math.floor(window.innerWidth / 10));
+
+      for (let i = 0; i < count; i += 1) {
+        flakes.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          radius: Math.random() * 2.2 + .6,
+          speed: Math.random() * 1.1 + .35,
+          drift: (Math.random() - .5) * .55,
+          opacity: Math.random() * .55 + .2
+        });
+      }
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      if (snowOn) {
+        flakes.forEach((flake) => {
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(225, 238, 255, ${flake.opacity})`;
+          ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          flake.y += flake.speed;
+          flake.x += flake.drift;
+
+          if (flake.y > window.innerHeight + 4) {
+            flake.y = -4;
+            flake.x = Math.random() * window.innerWidth;
+          }
+
+          if (flake.x < -5) flake.x = window.innerWidth + 5;
+          if (flake.x > window.innerWidth + 5) flake.x = -5;
+        });
+      }
+
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    drawSnow();
+  </script>
+</body>
+</html>
